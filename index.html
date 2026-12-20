@@ -347,6 +347,7 @@ footer { background: #16352B; color: #BFD3CA; border-top: 0; }
           </div>
         </div>
         <div class="form" style="margin-top:14px" id="form"></div>
+        <p class="small" style="margin:10px 0 0">Ages 15–100 (Global Findex surveys adults aged 15 and over). The model was evaluated at ages 18, 22, 30, 40, 50, 60 and 70; other ages are interpolated between the nearest two, and ages below 18 or above 70 use the 18- or 70-year values.</p>
         <div id="k-groups" style="margin-top:auto;padding-top:18px"></div>
       </div>
     </div>
@@ -529,7 +530,9 @@ const SIM_DATA = {"usia":[18,22,30,40,50,60,70],"Q":{"IDN":[0.915153,0.91352,0.9
   function colorFor(v) {
     const m = METRICS[metric];
     const t = Math.max(0, Math.min(1, (v - (m.min || 0)) / (m.max - (m.min || 0))));
-    return d3.interpolateRgb(m.c0, m.c1)(Math.pow(t, metric === 'pri' ? 0.6 : 1));
+    const tt = Math.pow(t, metric === 'pri' ? 0.6 : 1);
+    const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(m.c0), B = h(m.c1);
+    return 'rgb(' + A.map((x, i) => Math.round(x + (B[i] - x) * tt)).join(',') + ')';
   }
   function renderMetricButtons() {
     $('metric-buttons').innerHTML = Object.entries(METRICS).map(([k, m]) =>
@@ -622,7 +625,7 @@ const SIM_DATA = {"usia":[18,22,30,40,50,60,70],"Q":{"IDN":[0.915153,0.91352,0.9
   const U = 0.5;
   const FIELDS = [
     { id: 'female', label: 'Gender', opts: [[0, 'Male'], [1, 'Female']] },
-    { id: 'usia', label: 'Age (years)', opts: SIM_DATA.usia.map((u, i) => [i, String(u)]) },
+    { id: 'usia', label: 'Age (years)', opts: Array.from({ length: 86 }, (_, k) => [k + 15, String(k + 15)]) },
     { id: 'pend', label: 'Education', opts: [[1, 'Primary or less'], [2, 'Secondary'], [3, 'Tertiary']] },
     { id: 'inc', label: 'Income quintile', opts: [[1, '1 (poorest 20%)'], [2, '2'], [3, '3'], [4, '4'], [5, '5 (richest 20%)']] },
     { id: 'kerja', label: 'Employment', opts: [[0, 'Not employed'], [1, 'Employed']] },
@@ -631,9 +634,9 @@ const SIM_DATA = {"usia":[18,22,30,40,50,60,70],"Q":{"IDN":[0.915153,0.91352,0.9
   ];
   const ORDER = ['IDN', 'MYS', 'PHL', 'THA', 'VNM', 'KHM', 'IND', 'BGD', 'NGA', 'KEN', 'BRA'];
   const PRESET = {
-    priority: { c: 'VNM', v: [0, 6, 1, 1, 0, 0, 0] },
-    verify: { c: 'IDN', v: [0, 0, 2, 5, 1, 1, 0] },
-    served: { c: 'KEN', v: [0, 0, 1, 2, 1, 0, 1] }
+    priority: { c: 'VNM', v: [0, 70, 1, 1, 0, 0, 0] },
+    verify: { c: 'IDN', v: [0, 18, 2, 5, 1, 1, 0] },
+    served: { c: 'KEN', v: [0, 18, 1, 2, 1, 0, 1] }
   };
   const SET_MEANING = {
     '0': 'The model is confident that a person with this profile <b>has no account</b>. The other two statuses can be ruled out, so this person is a direct target for a basic account-opening programme.',
@@ -650,14 +653,24 @@ const SIM_DATA = {"usia":[18,22,30,40,50,60,70],"Q":{"IDN":[0.915153,0.91352,0.9
     Served: { name: 'Served', cls: 'srv', desc: 'Already has an account; not a target for a basic-access programme.' }
   };
 
-  function rowIndex(v) { return ((((((v.female * 7 + v.usia) * 3 + (v.pend - 1)) * 5 + (v.inc - 1)) * 2 + v.kerja) * 2 + v.kota) * 2 + v.internet); }
+  // v.usia is the age in years. The model was evaluated at the reference ages in SIM_DATA.usia
+  // (18, 22, 30, 40, 50, 60, 70); other ages interpolate linearly between the two nearest
+  // reference ages, and ages outside 18–70 use the nearest end.
+  function rowIndex(v, ui) { return ((((((v.female * 7 + ui) * 3 + (v.pend - 1)) * 5 + (v.inc - 1)) * 2 + v.kerja) * 2 + v.kota) * 2 + v.internet); }
+  function probsAt(iso, v, ui) { const i = rowIndex(v, ui), P = SIM_DATA.P[iso]; return [P[3 * i], P[3 * i + 1], P[3 * i + 2]].map(x => x / 100000); }
   function lookup(iso, v) {
-    const i = rowIndex(v), P = SIM_DATA.P[iso];
-    const p = [P[3 * i], P[3 * i + 1], P[3 * i + 2]].map(x => x / 100000);
-    const g = { F: v.female, P: v.inc <= 2 ? 1 : 0, Y: SIM_DATA.usia[v.usia] < 25 ? 1 : 0, R: v.kota === 0 ? 1 : 0 };
+    const A = SIM_DATA.usia, age = v.usia, a = Math.min(Math.max(age, A[0]), A[A.length - 1]);
+    let j = 0; while (j < A.length - 2 && a > A[j + 1]) j++;
+    const t = (a - A[j]) / (A[j + 1] - A[j]);
+    const p0 = probsAt(iso, v, j), p1 = probsAt(iso, v, j + 1);
+    const p = p0.map((x, k) => (1 - t) * x + t * p1[k]);
+    const g = { F: v.female, P: v.inc <= 2 ? 1 : 0, Y: age < 25 ? 1 : 0, R: v.kota === 0 ? 1 : 0 };
     const q = SIM_DATA.Q[iso][g.F * 8 + g.P * 4 + g.Y * 2 + g.R];
-    const mask = parseInt(SIM_DATA.M[iso][i], 10);
-    return { p, q, g, sel: [0, 1, 2].filter(k => mask & (1 << k)) };
+    const exact = A.indexOf(age);
+    let sel;
+    if (exact >= 0) { const mask = parseInt(SIM_DATA.M[iso][rowIndex(v, exact)], 10); sel = [0, 1, 2].filter(k => mask & (1 << k)); }
+    else { const s = apsScores(p, U), top = p.indexOf(Math.max(...p)); sel = [0, 1, 2].filter(y => s[y] <= q + 1e-12 || y === top); }
+    return { p, q, g, sel, interpolated: exact < 0 };
   }
   function apsScores(p, u) { return [0, 1, 2].map(y => { let h = 0; for (let k = 0; k < 3; k++) if (p[k] > p[y]) h += p[k]; return h + u * p[y]; }); }
   function triageOf(sel) { return sel.length >= 2 ? 'Verify' : (sel[0] === 0 ? 'Priority' : 'Served'); }
@@ -704,7 +717,8 @@ const SIM_DATA = {"usia":[18,22,30,40,50,60,70],"Q":{"IDN":[0.915153,0.91352,0.9
     const baseCat = triageOf(base.sel), rows = [];
     FIELDS.forEach(f => {
       let best = null;
-      f.opts.forEach(([val, txt]) => {
+      const opts = f.id === 'usia' ? [18, 25, 35, 45, 55, 65, 75].map(x => [x, String(x)]) : f.opts;
+      opts.forEach(([val, txt]) => {
         if (+val === v[f.id]) return;
         const v2 = Object.assign({}, v, { [f.id]: +val }), r2 = lookup(iso, v2), cat2 = triageOf(r2.sel);
         const cand = { f, txt, p0: r2.p[0], cat: cat2, changed: cat2 !== baseCat };
@@ -783,7 +797,7 @@ const SIM_DATA = {"usia":[18,22,30,40,50,60,70],"Q":{"IDN":[0.915153,0.91352,0.9
 
   /* ===== START ===== */
   function init() {
-    route(); initMap(); buildForm(); window.applyPreset('verify');
+    route(); try { initMap(); } catch (e) { console.error(e); } buildForm(); window.applyPreset('verify');
     document.querySelectorAll('#situasi button').forEach(b => b.onclick = () => renderGuide(+b.dataset.s));
     renderGuide(0); renderQuiz();
   }
