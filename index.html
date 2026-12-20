@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>No One Left Behind · Financial Inclusion Map &amp; Calculator</title>
+  <meta name="description" content="Priority map and financial-inclusion status calculator for 11 developing countries, based on Global Findex 2025.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#beranda"><span class="logo">EQ</span>No One Left Behind</a>
+    <div class="menu">
+      <a href="#beranda" data-page="beranda">Home</a>
+      <a href="#kalkulator" data-page="kalkulator">Calculator</a>
+      <a href="#panduan" data-page="panduan">Public Guide</a>
+      <a href="#tentang" data-page="tentang">About</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ======================= HOME ======================= -->
+<section class="page" id="page-beranda">
+  <div class="hero">
+    <svg class="globe" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1">
+      <circle cx="100" cy="100" r="92"/>
+      <ellipse cx="100" cy="100" rx="40" ry="92"/><ellipse cx="100" cy="100" rx="72" ry="92"/><line x1="100" y1="8" x2="100" y2="192"/>
+      <ellipse cx="100" cy="100" rx="92" ry="34"/><ellipse cx="100" cy="100" rx="92" ry="66"/><line x1="8" y1="100" x2="192" y2="100"/>
+      <g stroke="none"><circle cx="146" cy="118" r="5" fill="#fff"/><circle cx="133" cy="92" r="4" fill="#FFD8A8"/><circle cx="62" cy="120" r="4" fill="#BFF0D8"/><circle cx="88" cy="112" r="3.5" fill="#FFD8A8"/><circle cx="118" cy="80" r="3.5" fill="#fff"/><circle cx="40" cy="140" r="3.5" fill="#BFF0D8"/></g>
+    </svg>
+    <div class="kicker">Global Findex 2025 · 11 developing countries</div>
+    <h1>No One Left Behind</h1>
+    <p>Who is still excluded from financial services, where are they, and how sure can we be? This map and calculator present results from a TabPFNv2–TabICLv2 ensemble with survey-weighted conditional conformal calibration.</p>
+    <div class="actions">
+      <a class="btn primary" href="#kalkulator">Try the calculator</a>
+      <a class="btn ghost" href="#panduan">Guide for the public</a>
+    </div>
+  </div>
+
+  <div class="grid g4 kpis section">
+    <div class="kpi"><div class="lbl">Respondents analysed</div><div class="val">13,068</div><div class="sub">adults in 11 countries</div></div>
+    <div class="kpi green"><div class="lbl">Correct predictions</div><div class="val">91.2%</div><div class="sub">of prediction sets contain the true status (target 90%)</div></div>
+    <div class="kpi green"><div class="lbl">Vulnerable groups</div><div class="val">12/12</div><div class="sub">groups meet the target, including poor rural women (90.3%)</div></div>
+    <div class="kpi red"><div class="lbl">Needs attention</div><div class="val">Indonesia</div><div class="sub">88.6% coverage, the only country significantly below target</div></div>
+  </div>
+
+  <div class="card section">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:flex-end">
+      <div>
+        <div class="eyebrow">Policy priority map</div>
+        <h2>Where are financial-inclusion programmes needed most?</h2>
+        <p class="lead">Choose an indicator, hover over a country, and click to see its profile.</p>
+      </div>
+      <div class="seg" id="metric-buttons"></div>
+    </div>
+    <div class="grid land3 stretch section" style="margin-top:18px">
+      <div>
+        <div class="mapbox">
+          <svg id="map" viewBox="0 0 960 470"></svg>
+          <div class="maptip" id="maptip"></div>
+          <div class="mapzoom"><button onclick="mapZoom('asia')">Focus on Asia</button><button onclick="mapZoom('reset')">World</button></div>
+          <div id="map-loading" class="small" style="position:absolute;inset:0;display:grid;place-items:center">Loading map…</div>
+        </div>
+        <div class="legend"><b id="legend-title"></b><span id="legend-min"></span><span class="bar" id="legend-bar"></span><span id="legend-max"></span><span>· grey = not in sample</span></div>
+        <p class="small" id="metric-note" style="margin-top:10px"></p>
+      </div>
+      <div class="col">
+        <div class="card" id="country-panel" style="box-shadow:none;background:var(--bg)"></div>
+      </div>
+      <div class="col">
+        <div class="eyebrow" style="margin:0 0 8px">Country ranking</div>
+        <div class="rank" id="ranking"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="eyebrow">Three key points</div>
+    <h2>What this study found</h2>
+    <div class="grid g3 stretch" style="margin-top:14px">
+      <div class="card"><span class="cat pri">Priority</span><h3 style="margin-top:10px">Direct targets can be found</h3><p class="small">In Cambodia (20.0%), Nigeria (9.9%) and Bangladesh (7.9%), some people can be identified as unbanked from their profile alone. Of those placed in Priority, 84.8% are indeed unbanked.</p></div>
+      <div class="card"><span class="cat ver">Verify</span><h3 style="margin-top:10px">Indonesia needs more data</h3><p class="small">99.1% of Indonesian respondents fall into Verify: demographics alone cannot settle a person’s financial status. Programmes in Indonesia should be combined with administrative or transaction data.</p></div>
+      <div class="card"><span class="cat srv">Internet</span><h3 style="margin-top:10px">Internet access matters most</h3><p class="small">In Indonesia, internet use is the strongest factor separating people with and without an account, followed by education. Expanding digital access is a promising route to financial access.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CALCULATOR ======================= -->
+<section class="page" id="page-kalkulator">
+  <div class="eyebrow">Financial-inclusion status calculator</div>
+  <h2>Enter a profile and see what the model says</h2>
+  <p class="lead">Probabilities and thresholds come straight from the final model (1,680 profile combinations × 11 countries). Useful for programme staff who want to know whether a profile can be targeted directly or needs checking first.</p>
+
+  <div class="explain section">
+    <h3>Two different things: status classes and programme categories</h3>
+    <div class="two">
+      <div class="box"><b style="color:#9FE3C2">Status classes (what is predicted):</b> unbanked, passive account (has an account but does not use it for digital payments), or active digital user.</div>
+      <div class="box"><b style="color:#FFD8A8">Programme categories (read from the result):</b> <b>Priority</b> when the model is confident the person is unbanked, <b>Served</b> when it is confident they already have an account, <b>Verify</b> when the model cannot decide.</div>
+    </div>
+  </div>
+
+  <div class="grid calc3 stretch section">
+    <div class="col">
+      <div class="card" style="flex:1;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3>1. Profile</h3>
+          <div class="presets">
+            <button style="background:var(--red-soft);color:#A3212C;border-color:#F5B5BB" onclick="applyPreset('priority')">Priority example</button>
+            <button style="background:var(--orange-soft);color:#9A4B00;border-color:#F9C48E" onclick="applyPreset('verify')">Verify example</button>
+            <button style="background:var(--green-soft);color:#136B47;border-color:#9FDDBF" onclick="applyPreset('served')">Served example</button>
+          </div>
+        </div>
+        <div class="form" style="margin-top:14px" id="form"></div>
+        <div id="k-groups" style="margin-top:auto;padding-top:18px"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>2. Model output</h3>
+        <div id="k-probs" style="margin-top:6px"></div>
+        <div style="margin-top:12px"><span class="small">Prediction set (plausible statuses, 90% confidence):</span><div id="k-set" style="margin-top:6px"></div></div>
+        <div class="result" id="k-result" style="margin-top:14px"></div>
+        <details class="tech">
+          <summary>Technical details: APS scores and threshold</summary>
+          <p class="small" style="margin:8px 0">A status enters the set when its APS score is ≤ the threshold q̂(x). The threshold depends on country and group (female, poor, young, rural).</p>
+          <div id="k-tech" class="mono"></div>
+        </details>
+      </div>
+      <div class="card" style="flex:1">
+        <h3>What this means</h3>
+        <p id="k-meaning" style="margin:8px 0 0"></p>
+        <p class="small" id="k-context" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="flex:1">
+        <h3>What would change the result?</h3>
+        <p class="small" style="margin:4px 0 0">One characteristic changes, the rest stay fixed. Highlighted rows change the category.</p>
+        <p id="k-whatif-sum" style="margin:10px 0 0;font-size:.92rem"></p>
+        <table class="t" style="margin-top:8px">
+          <thead><tr><th>If changed to</th><th style="text-align:right">Probability unbanked</th><th style="text-align:right">Category</th></tr></thead>
+          <tbody id="k-whatif"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="small section">Note: these results estimate status for a <b>profile</b> (a set of characteristics), not a judgement about any individual. Use them to plan programmes and decide who to survey again, never to deny anyone a service.</p>
+</section>
+
+<!-- ======================= PUBLIC GUIDE ======================= -->
+<section class="page" id="page-panduan">
+  <div class="eyebrow">Guide for the public (Indonesia)</div>
+  <h2>Safe steps for using financial services</h2>
+  <p class="lead">This study found that many Indonesians have no account, or have one they never use. Choose the situation that fits you best.</p>
+
+  <div class="choice section" id="situasi">
+    <button data-s="0"><b>I don’t have an account</b><span>Never had a bank savings account or e-wallet.</span></button>
+    <button data-s="1"><b>I have an account but rarely use it</b><span>The account exists, but I almost never transact.</span></button>
+    <button data-s="2"><b>I already transact digitally</b><span>I often transfer money, pay bills or shop online.</span></button>
+  </div>
+  <div class="grid guide3 stretch section">
+  <div class="card" id="langkah"></div>
+    <div class="card">
+      <h3>Warning signs to watch for</h3>
+      <ul class="warn">
+        <li>Loan offers by SMS or WhatsApp from unknown numbers. Don’t click the link; delete the message and block the number.</li>
+        <li>Anyone asking for your PIN, password or OTP code, including people claiming to be bank staff.</li>
+        <li>“Instant, no-requirements” loans that ask for access to all your phone contacts and photos.</li>
+        <li>Investments promising large, guaranteed returns in a short time.</li>
+        <li>Savings rates far above other banks: such deposits may not be covered by the government guarantee.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="contact">
+        <div class="eyebrow" style="color:#BFE6D3">Check licences &amp; report to OJK</div>
+        <div class="big">157</div>
+        <p style="margin:4px 0 0">Official WhatsApp: <b>081 157 157 157</b> (type the name of a lending app to check its licence)<br>Email: <b>konsumen@ojk.go.id</b> · Website: <b>www.ojk.go.id</b></p>
+      </div>
+      <div class="card">
+        <h3>Bank deposits are guaranteed, with conditions</h3>
+        <p class="small" style="margin:6px 0 0">The Indonesia Deposit Insurance Corporation (LPS) guarantees deposits up to <b>Rp2 billion per customer per bank</b> if the <b>3T</b> conditions are met: the deposit is recorded in the bank’s books (<i>Tercatat</i>), its interest rate does not exceed the LPS guarantee rate (<i>Tingkat bunga</i>), and the customer has not harmed the bank (<i>Tidak merugikan bank</i>).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card section quiz">
+    <h3>Quick quiz: safe or dangerous?</h3>
+    <p class="small" style="margin:4px 0 0">Choose your answer for each situation.</p>
+    <div id="quiz"></div>
+    <p id="quiz-score" style="font-weight:800;margin:12px 0 0"></p>
+  </div>
+  <p class="small section">OJK contact details and LPS guarantee rules were taken from official sources and national media (December 2026). Rules can change; check the official OJK and LPS websites for the latest information.</p>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section class="page" id="page-tentang">
+  <div class="eyebrow">About the study</div>
+  <h2>EquiSet-TFM</h2>
+  <p class="lead">Advanced Data Analysis final project · Department of Statistics, Institut Teknologi Sepuluh Nopember (ITS), Surabaya.<br>Agustina Dwi Hartati &amp; Ayuning Maretania Qurbani</p>
+  <div class="grid g2 stretch section">
+    <div class="card">
+      <h3>How it works, in brief</h3>
+      <ol class="steps">
+        <li><b>Data.</b> Global Findex 2025, 13,068 adults in 11 countries; 7 characteristics (gender, age, education, income, employment, urban/rural, internet use) and survey weights.</li>
+        <li><b>Model.</b> An ensemble of two tabular foundation models, TabPFNv2 and TabICLv2, gives a probability for each status.</li>
+        <li><b>Calibration.</b> Survey-weighted conditional conformal prediction turns probabilities into prediction sets that contain the true status in about 90% of cases, for every vulnerable group.</li>
+        <li><b>Policy.</b> Each set is translated into Priority, Verify or Served.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Limitations to keep in mind</h3>
+        <ul style="margin:8px 0 0;padding-left:18px" class="small">
+          <li>Coverage for Indonesia (88.6%) is still below the 90% target.</li>
+          <li>Only seven characteristics are used; other data (phone ownership, distance to a bank, financial literacy) could improve results.</li>
+          <li>Results apply to profiles and groups, not to judgements about specific individuals.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Links</h3>
+        <p class="small" style="margin:6px 0 0">Full analysis dashboard: <a href="https://fp-adl-01.streamlit.app/" target="_blank" rel="noopener">fp-adl-01.streamlit.app</a><br>Data source: World Bank Global Findex Database 2025.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">EquiSet-TFM · Agustina Dwi Hartati &amp; Ayuning Maretania Qurbani · Department of Statistics, ITS · Data: World Bank Global Findex 2025</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="data/countries.js"></script>
+<script src="data/sim.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
